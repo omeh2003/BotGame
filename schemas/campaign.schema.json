@@ -1,0 +1,279 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wh40k-rpg-bot/campaign.schema.json",
+  "title": "Campaign",
+  "description": "Warhammer 40K RPG Bot Campaign Schema",
+  "type": "object",
+  "required": ["campaign", "start_node", "nodes"],
+  "properties": {
+    "campaign": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Unique campaign identifier"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable campaign title"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "default": "1.0.0"
+        },
+        "author": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "setting": {
+          "type": "string",
+          "default": "Warhammer40K"
+        }
+      }
+    },
+    "start_node": {
+      "type": "string",
+      "description": "ID of the starting node"
+    },
+    "definitions": {
+      "type": "object",
+      "properties": {
+        "stats": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["might", "agility", "intellect", "willpower", "tech"]
+        },
+        "resources": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["hp", "ammo", "medkits", "throne", "corruption", "suspicion"]
+        },
+        "factions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "items": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/ItemDefinition"
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/LootEntry"
+        }
+      }
+    },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/Node"
+      },
+      "minProperties": 1
+    }
+  },
+  "definitions": {
+    "ItemDefinition": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "LootEntry": {
+      "type": "object",
+      "required": ["weight", "effects"],
+      "properties": {
+        "weight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "effects": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Effect" }
+        }
+      }
+    },
+    "Node": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          ]
+        },
+        "image": { "type": "string" },
+        "on_enter": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Effect" }
+        },
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Option" }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "Option": {
+      "type": "object",
+      "required": ["label"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conditions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Condition" }
+        },
+        "action": { "$ref": "#/definitions/Action" }
+      }
+    },
+    "Action": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/SkillCheck" }
+        },
+        "effects": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Effect" }
+        },
+        "goto": { "$ref": "#/definitions/Goto" }
+      }
+    },
+    "SkillCheck": {
+      "type": "object",
+      "required": ["stat", "dc"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "skill_check"
+        },
+        "stat": {
+          "type": "string",
+          "enum": ["might", "agility", "intellect", "willpower", "tech"]
+        },
+        "dc": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "on_fail": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Effect" }
+        },
+        "on_success": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Effect" }
+        }
+      }
+    },
+    "Goto": {
+      "type": "object",
+      "properties": {
+        "next": { "type": "string" },
+        "success": { "type": "string" },
+        "fail": { "type": "string" }
+      }
+    },
+    "Condition": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "stat_gte", "stat_lte",
+            "resource_gte", "resource_lte",
+            "reputation_gte",
+            "has_item", "not_has_item",
+            "has_status", "not_has_status",
+            "flag_is"
+          ]
+        },
+        "key": { "type": "string" },
+        "stat": { "type": "string" },
+        "value": {
+          "oneOf": [
+            { "type": "integer" },
+            { "type": "boolean" },
+            { "type": "string" }
+          ]
+        },
+        "faction": { "type": "string" },
+        "id": { "type": "string" },
+        "item": { "type": "string" },
+        "status": { "type": "string" },
+        "flag": { "type": "string" },
+        "all": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Condition" }
+        },
+        "any": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Condition" }
+        },
+        "not": { "$ref": "#/definitions/Condition" }
+      }
+    },
+    "Effect": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "modify_stat", "modify_resource", "modify_reputation",
+            "add_item", "remove_item",
+            "add_status", "remove_status",
+            "set_flag", "roll_table", "message"
+          ]
+        },
+        "key": { "type": "string" },
+        "stat": { "type": "string" },
+        "delta": { "type": "integer" },
+        "faction": { "type": "string" },
+        "id": { "type": "string" },
+        "item": { "type": "string" },
+        "status": { "type": "string" },
+        "flag": { "type": "string" },
+        "value": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "integer" },
+            { "type": "string" }
+          ]
+        },
+        "table": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    }
+  }
+}

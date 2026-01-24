@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wh40k-rpg-bot/player.schema.json",
+  "title": "PlayerState",
+  "description": "Player state schema for Warhammer 40K RPG Bot",
+  "type": "object",
+  "required": ["user_id", "campaign_id", "current_node"],
+  "properties": {
+    "user_id": {
+      "type": "integer",
+      "description": "Telegram user ID"
+    },
+    "campaign_id": {
+      "type": "string",
+      "description": "Current campaign identifier"
+    },
+    "current_node": {
+      "type": "string",
+      "description": "Current scene/node ID"
+    },
+    "might": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 10
+    },
+    "agility": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 10
+    },
+    "intellect": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 10
+    },
+    "willpower": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 10
+    },
+    "tech": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 10
+    },
+    "hp": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 20
+    },
+    "max_hp": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 20
+    },
+    "ammo": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 5
+    },
+    "medkits": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 2
+    },
+    "throne": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 50
+    },
+    "corruption": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "suspicion": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "reputation": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "statuses": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "archetype": {
+      "type": ["string", "null"]
+    },
+    "rng_seed": {
+      "type": "integer"
+    },
+    "rng_counter": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "created_at": {
+      "type": "integer"
+    },
+    "updated_at": {
+      "type": "integer"
+    }
+  }
+}

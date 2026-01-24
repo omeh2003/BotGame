@@ -1,0 +1,25 @@
+services:
+  bot:
+    build: .
+    container_name: wh40k-rpg-bot
+    restart: unless-stopped
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - DB_PATH=/app/data/game.db
+      - CAMPAIGN_PATH=/app/campaigns
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      # Persist database
+      - bot_data:/app/data
+      # Mount campaigns for hot-reload during development
+      - ./campaigns:/app/campaigns:ro
+    networks:
+      - bot_network
+
+volumes:
+  bot_data:
+    driver: local
+
+networks:
+  bot_network:
+    driver: bridge

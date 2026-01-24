@@ -1,0 +1,16 @@
+{
+  "campaign": {
+    "id": "hive_tithes",
+    "title": "Десятина Улья: Шёпот Ересьи",
+    "version": "1.0.0",
+    "author": "Inquisition Archives",
+    "description": "Расследование пропавших грузов в Улье Сибеллус. За фасадом бюрократических проволочек скрывается нечто тёмное.",
+    "setting": "Warhammer40K"
+  },
+  "start_node": "dock_entrance",
+  "definitions": {
+    "stats": ["might", "agility", "intellect", "willpower", "tech"],
+    "resources": ["hp", "ammo", "medkits", "throne", "corruption", "suspicion"],
+    "factions": ["inquisition", "mechanicus", "guard", "cult", "administratum"]
+  }
+}

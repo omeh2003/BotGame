@@ -1,0 +1,65 @@
+{
+  "scrap_loot": [
+    { 
+      "weight": 50, 
+      "effects": [
+        { "type": "add_item", "id": "scrap_metal" },
+        { "type": "message", "text": "Вы нашли немного металлолома." }
+      ] 
+    },
+    { 
+      "weight": 30, 
+      "effects": [
+        { "type": "add_item", "id": "ammo_pack" }, 
+        { "type": "modify_resource", "key": "ammo", "delta": 3 },
+        { "type": "message", "text": "Патроны! Они пригодятся." }
+      ] 
+    },
+    { 
+      "weight": 15, 
+      "effects": [
+        { "type": "add_item", "id": "medkit" }, 
+        { "type": "modify_resource", "key": "medkits", "delta": 1 },
+        { "type": "message", "text": "Аптечка в хорошем состоянии." }
+      ] 
+    },
+    { 
+      "weight": 5, 
+      "effects": [
+        { "type": "add_item", "id": "tainted_relic" }, 
+        { "type": "modify_resource", "key": "corruption", "delta": 1 },
+        { "type": "message", "text": "Странный артефакт... От него веет чем-то неправильным." }
+      ] 
+    }
+  ],
+  "tunnel_encounter": [
+    {
+      "weight": 40,
+      "effects": [
+        { "type": "message", "text": "Тишина. Только капает вода." }
+      ]
+    },
+    {
+      "weight": 30,
+      "effects": [
+        { "type": "modify_resource", "key": "hp", "delta": -1 },
+        { "type": "message", "text": "Крыса! Тварь укусила вас прежде, чем вы успели среагировать." }
+      ]
+    },
+    {
+      "weight": 20,
+      "effects": [
+        { "type": "add_item", "id": "throne_pouch" },
+        { "type": "modify_resource", "key": "throne", "delta": 15 },
+        { "type": "message", "text": "Кошелёк с тронами. Кто-то потерял, кто-то нашёл." }
+      ]
+    },
+    {
+      "weight": 10,
+      "effects": [
+        { "type": "modify_resource", "key": "suspicion", "delta": 1 },
+        { "type": "message", "text": "Вы слышите шаги позади. Кто-то следит за вами." }
+      ]
+    }
+  ]
+}

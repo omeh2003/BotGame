@@ -1,0 +1,971 @@
+{
+  "dock_entrance": {
+    "text": [
+      "Швартовые огни дрожат в масляном тумане. Док-стража скучает у ворот, но их нервная болтовня о пропавших грузах выдаёт напряжение.",
+      "Твоя миссия проста: выяснить, куда исчезает десятина Улья. Но простых миссий не бывает.",
+      "Печать полномочий может открыть двери… или сделать тебя мишенью."
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "suspicion", "delta": 1 }
+    ],
+    "tags": ["start", "social", "hub"],
+    "options": [
+      {
+        "id": "show_seal",
+        "label": "🔱 Показать печать и потребовать доступ",
+        "conditions": [{ "type": "reputation_gte", "faction": "inquisition", "value": 1 }],
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "intellect", 
+              "dc": 10, 
+              "on_fail": [{ "type": "modify_resource", "key": "suspicion", "delta": 2 }],
+              "on_success": [{ "type": "modify_reputation", "faction": "guard", "delta": -1 }]
+            }
+          ],
+          "effects": [
+            { "type": "message", "text": "Стражник сглатывает и делает вид, что всегда знал, кто здесь главный." }
+          ],
+          "goto": { "success": "warehouse_hall", "fail": "dock_delay" }
+        }
+      },
+      {
+        "id": "stealth_tunnels",
+        "label": "🐀 Проникнуть через служебные тоннели",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "agility", 
+              "dc": 11, 
+              "on_fail": [{ "type": "modify_resource", "key": "hp", "delta": -2 }]
+            }
+          ],
+          "effects": [
+            { "type": "roll_table", "table": "scrap_loot" }
+          ],
+          "goto": { "success": "tunnels", "fail": "tunnels_alert" }
+        }
+      },
+      {
+        "id": "force_entry",
+        "label": "🔫 Войти с оружием наготове",
+        "conditions": [{ "type": "resource_gte", "key": "ammo", "value": 1 }],
+        "action": {
+          "effects": [
+            { "type": "modify_resource", "key": "ammo", "delta": -1 },
+            { "type": "modify_resource", "key": "suspicion", "delta": 3 },
+            { "type": "message", "text": "Стражники расступаются. Никто не хочет быть первым." }
+          ],
+          "goto": { "next": "warehouse_hall" }
+        }
+      },
+      {
+        "id": "bribe_guard",
+        "label": "💰 Подкупить стражу (50 тронов)",
+        "conditions": [{ "type": "resource_gte", "key": "throne", "value": 50 }],
+        "action": {
+          "effects": [
+            { "type": "modify_resource", "key": "throne", "delta": -50 },
+            { "type": "message", "text": "Деньги меняют владельца. Ворота открываются." }
+          ],
+          "goto": { "next": "warehouse_hall" }
+        }
+      }
+    ]
+  },
+
+  "dock_delay": {
+    "text": [
+      "Тебя задерживают под предлогом «проверки документов». Бюрократ-сержант изучает твою печать с подозрительной тщательностью.",
+      "Слишком много глаз. Слишком мало времени. Нужно действовать."
+    ],
+    "tags": ["delay", "social"],
+    "options": [
+      {
+        "id": "wait_patiently",
+        "label": "⏳ Ждать терпеливо",
+        "action": {
+          "checks": [
+            { "type": "skill_check", "stat": "willpower", "dc": 9 }
+          ],
+          "effects": [
+            { "type": "message", "text": "Терпение вознаграждено. Наконец-то тебя пропускают." }
+          ],
+          "goto": { "success": "warehouse_hall", "fail": "dock_delay_2" }
+        }
+      },
+      {
+        "id": "change_plan",
+        "label": "🔄 Сменить план: уйти в тоннели",
+        "action": {
+          "goto": { "next": "tunnels" }
+        }
+      },
+      {
+        "id": "intimidate",
+        "label": "😠 Надавить авторитетом Инквизиции",
+        "conditions": [{ "type": "reputation_gte", "faction": "inquisition", "value": 1 }],
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "willpower", 
+              "dc": 12,
+              "on_fail": [{ "type": "modify_resource", "key": "suspicion", "delta": 2 }]
+            }
+          ],
+          "effects": [
+            { "type": "message", "text": "Имя Инквизиции заставляет всех нервничать." }
+          ],
+          "goto": { "success": "warehouse_hall", "fail": "dock_delay_2" }
+        }
+      }
+    ]
+  },
+
+  "dock_delay_2": {
+    "text": [
+      "Сержант вызвал подкрепление. Теперь тебя окружают пятеро вооружённых стражников.",
+      "«Просто формальность», — говорит он, но его рука лежит на кобуре."
+    ],
+    "tags": ["tension"],
+    "options": [
+      {
+        "id": "comply",
+        "label": "🙌 Подчиниться проверке",
+        "action": {
+          "effects": [
+            { "type": "modify_resource", "key": "suspicion", "delta": -1 },
+            { "type": "message", "text": "После унизительного обыска тебя наконец пропускают." }
+          ],
+          "goto": { "next": "warehouse_hall" }
+        }
+      },
+      {
+        "id": "escape_tunnels",
+        "label": "💨 Рвануть в тоннели",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "agility", 
+              "dc": 13,
+              "on_fail": [{ "type": "modify_resource", "key": "hp", "delta": -3 }]
+            }
+          ],
+          "effects": [
+            { "type": "modify_resource", "key": "suspicion", "delta": 2 }
+          ],
+          "goto": { "success": "tunnels", "fail": "tunnels_alert" }
+        }
+      }
+    ]
+  },
+
+  "warehouse_hall": {
+    "text": [
+      "Склад — лабиринт контейнеров высотой в три человеческих роста. На некоторых — метки Адептус Механикус, на других — стёртые коды.",
+      "А на некоторых… символы, которые заставляют твою кожу покрываться мурашками.",
+      "Рабочие снуют между рядами, стараясь не смотреть в твою сторону."
+    ],
+    "tags": ["exploration", "hub"],
+    "options": [
+      {
+        "id": "scan_crates",
+        "label": "📡 Сканировать метки (техника)",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "tech", 
+              "dc": 10,
+              "on_success": [{ "type": "add_item", "id": "access_codes" }]
+            }
+          ],
+          "goto": { "success": "mech_clue", "fail": "machine_spite" }
+        }
+      },
+      {
+        "id": "question_workers",
+        "label": "🗣️ Расспросить рабочих",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "intellect", 
+              "dc": 11,
+              "on_fail": [{ "type": "modify_resource", "key": "suspicion", "delta": 1 }]
+            }
+          ],
+          "goto": { "success": "worker_info", "fail": "worker_silence" }
+        }
+      },
+      {
+        "id": "follow_symbols",
+        "label": "👁️ Исследовать странные символы",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "willpower", 
+              "dc": 12,
+              "on_fail": [{ "type": "modify_resource", "key": "corruption", "delta": 1 }]
+            }
+          ],
+          "goto": { "success": "symbol_trail", "fail": "symbol_madness" }
+        }
+      },
+      {
+        "id": "go_deeper",
+        "label": "🚪 Пройти в глубину склада",
+        "action": {
+          "goto": { "next": "deep_warehouse" }
+        }
+      }
+    ]
+  },
+
+  "tunnels": {
+    "text": [
+      "Тоннели пахнут озоном, машинным маслом и гнилью. Трубы гудят над головой, и в их гуле слышится что-то похожее на шёпот.",
+      "Где-то далеко — ритмичный звук. То ли молитвы, то ли заклинания."
+    ],
+    "on_enter": [
+      { "type": "roll_table", "table": "tunnel_encounter" }
+    ],
+    "tags": ["exploration", "dark"],
+    "options": [
+      {
+        "id": "follow_sound",
+        "label": "👂 Идти на звук",
+        "action": {
+          "goto": { "next": "cult_ritual" }
+        }
+      },
+      {
+        "id": "search_tunnels",
+        "label": "🔍 Обыскать тоннели",
+        "action": {
+          "effects": [
+            { "type": "roll_table", "table": "scrap_loot" }
+          ],
+          "goto": { "next": "tunnel_junction" }
+        }
+      },
+      {
+        "id": "go_warehouse",
+        "label": "🏭 Найти выход на склад",
+        "action": {
+          "checks": [
+            { "type": "skill_check", "stat": "intellect", "dc": 9 }
+          ],
+          "goto": { "success": "warehouse_hall", "fail": "tunnel_junction" }
+        }
+      }
+    ]
+  },
+
+  "tunnels_alert": {
+    "text": [
+      "Тебя замечают. В темноте щёлкает затвор. Голос шипит: «Ещё один любопытный…»",
+      "Красные точки лазерных прицелов танцуют на твоей груди."
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "suspicion", "delta": 2 }
+    ],
+    "tags": ["combat", "danger"],
+    "options": [
+      {
+        "id": "run",
+        "label": "🏃 Бежать!",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "agility", 
+              "dc": 11,
+              "on_fail": [{ "type": "modify_resource", "key": "hp", "delta": -4 }]
+            }
+          ],
+          "goto": { "success": "tunnels", "fail": "tunnel_junction" }
+        }
+      },
+      {
+        "id": "fight",
+        "label": "⚔️ Принять бой",
+        "conditions": [{ "type": "resource_gte", "key": "ammo", "value": 2 }],
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "might", 
+              "dc": 12,
+              "on_fail": [{ "type": "modify_resource", "key": "hp", "delta": -5 }],
+              "on_success": [{ "type": "modify_resource", "key": "ammo", "delta": -2 }]
+            }
+          ],
+          "effects": [
+            { "type": "modify_resource", "key": "ammo", "delta": -2 }
+          ],
+          "goto": { "success": "combat_victory", "fail": "combat_retreat" }
+        }
+      },
+      {
+        "id": "negotiate",
+        "label": "🗣️ Попытаться договориться",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "intellect", 
+              "dc": 13,
+              "on_fail": [{ "type": "modify_resource", "key": "hp", "delta": -2 }]
+            }
+          ],
+          "goto": { "success": "cult_contact", "fail": "combat_retreat" }
+        }
+      }
+    ]
+  },
+
+  "tunnel_junction": {
+    "text": [
+      "Развилка тоннелей. Три пути: один ведёт вверх (к складу), второй — вглубь (к гулу машин), третий — вниз (туда, откуда тянет сыростью и тленом)."
+    ],
+    "tags": ["junction"],
+    "options": [
+      {
+        "id": "go_up",
+        "label": "⬆️ Подняться к складу",
+        "action": {
+          "goto": { "next": "deep_warehouse" }
+        }
+      },
+      {
+        "id": "go_machines",
+        "label": "⚙️ К машинам",
+        "action": {
+          "goto": { "next": "machine_hall" }
+        }
+      },
+      {
+        "id": "go_down",
+        "label": "⬇️ Спуститься ниже",
+        "action": {
+          "goto": { "next": "cult_ritual" }
+        }
+      }
+    ]
+  },
+
+  "mech_clue": {
+    "text": [
+      "Данные расшифрованы. Часть грузов переадресована на уровень Σ-17 — технический сектор, который официально «законсервирован» уже сто лет.",
+      "Машинный дух дата-планшета тихо гудит, обрабатывая информацию. Ты нашёл ниточку."
+    ],
+    "on_enter": [
+      { "type": "set_flag", "flag": "found_redirect_info", "value": true },
+      { "type": "modify_reputation", "faction": "mechanicus", "delta": 1 }
+    ],
+    "tags": ["clue", "tech"],
+    "options": [
+      {
+        "id": "go_sigma",
+        "label": "📍 Направиться на Σ-17",
+        "action": {
+          "goto": { "next": "machine_hall" }
+        }
+      },
+      {
+        "id": "continue_search",
+        "label": "🔎 Продолжить осмотр склада",
+        "action": {
+          "goto": { "next": "deep_warehouse" }
+        }
+      }
+    ]
+  },
+
+  "machine_spite": {
+    "text": [
+      "Машинный дух отвергает твоё прикосновение. Искры летят из консоли, данные стираются.",
+      "«Недостойный», — шипит динамик голосом, которого там быть не должно."
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "hp", "delta": -1 },
+      { "type": "modify_resource", "key": "corruption", "delta": 1 }
+    ],
+    "tags": ["fail", "tech"],
+    "options": [
+      {
+        "id": "retreat",
+        "label": "↩️ Отступить и попробовать другой путь",
+        "action": {
+          "goto": { "next": "warehouse_hall" }
+        }
+      }
+    ]
+  },
+
+  "worker_info": {
+    "text": [
+      "Старый грузчик, косясь по сторонам, шепчет: «Ночами приходят… те, в капюшонах. Уносят ящики вниз. Мы не спрашиваем. Те, кто спрашивал, не вернулись.»",
+      "Он отводит взгляд. «Уходи. Пока можешь.»"
+    ],
+    "on_enter": [
+      { "type": "set_flag", "flag": "worker_warned", "value": true }
+    ],
+    "tags": ["clue", "social"],
+    "options": [
+      {
+        "id": "ask_more",
+        "label": "❓ Расспросить подробнее",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "intellect", 
+              "dc": 12,
+              "on_success": [{ "type": "set_flag", "flag": "knows_cult_schedule", "value": true }]
+            }
+          ],
+          "effects": [
+            { "type": "modify_resource", "key": "suspicion", "delta": 1 }
+          ],
+          "goto": { "success": "worker_info_2", "fail": "worker_silence" }
+        }
+      },
+      {
+        "id": "thank_leave",
+        "label": "🙏 Поблагодарить и уйти",
+        "action": {
+          "goto": { "next": "deep_warehouse" }
+        }
+      }
+    ]
+  },
+
+  "worker_info_2": {
+    "text": [
+      "«Они приходят, когда колокол бьёт третью ночную стражу. Всегда через восточный вход. Там — символ. Круг с восемью стрелами.»",
+      "Старик бледнеет. «Теперь ты знаешь. Теперь они узнают о тебе. Беги или сражайся, но не стой на месте.»"
+    ],
+    "on_enter": [
+      { "type": "add_item", "id": "cult_sigil" }
+    ],
+    "tags": ["clue", "important"],
+    "options": [
+      {
+        "id": "go_cult",
+        "label": "👁️ Найти место с символом",
+        "action": {
+          "goto": { "next": "cult_ritual" }
+        }
+      },
+      {
+        "id": "prepare",
+        "label": "⏰ Подготовиться и ждать ночи",
+        "action": {
+          "effects": [
+            { "type": "modify_resource", "key": "hp", "delta": 3 },
+            { "type": "message", "text": "Ты находишь укрытие и отдыхаешь. Силы восстанавливаются." }
+          ],
+          "goto": { "next": "cult_ritual" }
+        }
+      }
+    ]
+  },
+
+  "worker_silence": {
+    "text": [
+      "Рабочие отводят глаза. Никто не желает говорить. Страх сильнее любопытства.",
+      "Но ты замечаешь, как один из них украдкой указывает на восточный проход."
+    ],
+    "tags": ["fail", "social"],
+    "options": [
+      {
+        "id": "follow_hint",
+        "label": "👉 Пойти на восток",
+        "action": {
+          "goto": { "next": "deep_warehouse" }
+        }
+      },
+      {
+        "id": "try_tech",
+        "label": "📡 Попробовать технику",
+        "action": {
+          "goto": { "next": "warehouse_hall" }
+        }
+      }
+    ]
+  },
+
+  "symbol_trail": {
+    "text": [
+      "Символы — это метки. Ты следуешь по их следу, и они ведут к скрытому люку за штабелем ящиков.",
+      "Восьмиконечная звезда выжжена на крышке. Хаос. Ересь. Здесь."
+    ],
+    "on_enter": [
+      { "type": "set_flag", "flag": "found_cult_entrance", "value": true },
+      { "type": "add_item", "id": "cult_sigil" }
+    ],
+    "tags": ["clue", "chaos"],
+    "options": [
+      {
+        "id": "enter_hatch",
+        "label": "🚪 Открыть люк и спуститься",
+        "action": {
+          "goto": { "next": "cult_ritual" }
+        }
+      },
+      {
+        "id": "mark_report",
+        "label": "📝 Запомнить место и продолжить разведку",
+        "action": {
+          "effects": [
+            { "type": "set_flag", "flag": "marked_cult_entrance", "value": true }
+          ],
+          "goto": { "next": "deep_warehouse" }
+        }
+      }
+    ]
+  },
+
+  "symbol_madness": {
+    "text": [
+      "Символы… они смотрят на тебя. Шепчут. Обещают. Твоя голова раскалывается.",
+      "Когда туман рассеивается, ты стоишь в другом месте. Сколько прошло времени?"
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "corruption", "delta": 2 },
+      { "type": "modify_resource", "key": "hp", "delta": -2 }
+    ],
+    "tags": ["fail", "chaos"],
+    "options": [
+      {
+        "id": "shake_off",
+        "label": "💪 Взять себя в руки",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "willpower", 
+              "dc": 10,
+              "on_fail": [{ "type": "modify_resource", "key": "corruption", "delta": 1 }]
+            }
+          ],
+          "goto": { "success": "deep_warehouse", "fail": "cult_ritual" }
+        }
+      }
+    ]
+  },
+
+  "deep_warehouse": {
+    "text": [
+      "Глубины склада. Здесь тише, темнее, и воздух пахнет благовониями, которым не место на грузовом терминале.",
+      "Впереди — массивная дверь с имперской аквилой, изуродованной до неузнаваемости."
+    ],
+    "tags": ["exploration", "dark"],
+    "options": [
+      {
+        "id": "open_door",
+        "label": "🚪 Открыть дверь",
+        "action": {
+          "goto": { "next": "cult_ritual" }
+        }
+      },
+      {
+        "id": "use_codes",
+        "label": "💾 Использовать коды доступа",
+        "conditions": [{ "type": "has_item", "id": "access_codes" }],
+        "action": {
+          "effects": [
+            { "type": "message", "text": "Замок открывается бесшумно. Элемент неожиданности на твоей стороне." },
+            { "type": "set_flag", "flag": "stealthy_entry", "value": true }
+          ],
+          "goto": { "next": "cult_ritual" }
+        }
+      },
+      {
+        "id": "go_back",
+        "label": "↩️ Вернуться назад",
+        "action": {
+          "goto": { "next": "warehouse_hall" }
+        }
+      }
+    ]
+  },
+
+  "machine_hall": {
+    "text": [
+      "Уровень Σ-17. Ряды древних машин, покрытых пылью и тайнами. Красные глаза сервиторов следят за каждым твоим шагом.",
+      "Здесь… здесь хранятся перенаправленные грузы. И кое-что ещё."
+    ],
+    "on_enter": [
+      { "type": "modify_reputation", "faction": "mechanicus", "delta": 1 }
+    ],
+    "tags": ["tech", "exploration"],
+    "options": [
+      {
+        "id": "access_terminal",
+        "label": "💻 Получить доступ к терминалу",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "tech", 
+              "dc": 12,
+              "on_success": [{ "type": "add_item", "id": "data_core" }]
+            }
+          ],
+          "goto": { "success": "data_revelation", "fail": "machine_lockdown" }
+        }
+      },
+      {
+        "id": "follow_servitors",
+        "label": "🤖 Следить за сервиторами",
+        "action": {
+          "checks": [
+            { "type": "skill_check", "stat": "agility", "dc": 10 }
+          ],
+          "goto": { "success": "servitor_trail", "fail": "machine_lockdown" }
+        }
+      }
+    ]
+  },
+
+  "data_revelation": {
+    "text": [
+      "Данные загружены. Грузы — не просто товары. Это компоненты для… чего-то. Артефакты, реликвии, запрещённые тексты.",
+      "И всё это идёт в одно место: храм-фабрику под доками. Там готовится ритуал.",
+      "У тебя есть доказательства. Теперь нужно решить, что с ними делать."
+    ],
+    "on_enter": [
+      { "type": "set_flag", "flag": "has_evidence", "value": true }
+    ],
+    "tags": ["clue", "critical"],
+    "options": [
+      {
+        "id": "call_inquisition",
+        "label": "📡 Связаться с Инквизицией",
+        "conditions": [{ "type": "reputation_gte", "faction": "inquisition", "value": 1 }],
+        "action": {
+          "goto": { "next": "ending_inquisition" }
+        }
+      },
+      {
+        "id": "go_stop_ritual",
+        "label": "⚔️ Остановить ритуал самостоятельно",
+        "action": {
+          "goto": { "next": "cult_ritual" }
+        }
+      },
+      {
+        "id": "sell_info",
+        "label": "💰 Продать информацию (тёмный путь)",
+        "action": {
+          "effects": [
+            { "type": "modify_resource", "key": "throne", "delta": 200 },
+            { "type": "modify_resource", "key": "corruption", "delta": 3 },
+            { "type": "modify_reputation", "faction": "inquisition", "delta": -3 }
+          ],
+          "goto": { "next": "ending_corruption" }
+        }
+      }
+    ]
+  },
+
+  "machine_lockdown": {
+    "text": [
+      "Сирены! Красный свет заливает зал. Машины оживают, и их намерения явно не дружелюбны.",
+      "Нужно уходить. Быстро."
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "suspicion", "delta": 3 }
+    ],
+    "tags": ["danger"],
+    "options": [
+      {
+        "id": "run_tunnels",
+        "label": "🏃 Бежать в тоннели",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "agility", 
+              "dc": 11,
+              "on_fail": [{ "type": "modify_resource", "key": "hp", "delta": -3 }]
+            }
+          ],
+          "goto": { "success": "tunnel_junction", "fail": "combat_retreat" }
+        }
+      }
+    ]
+  },
+
+  "servitor_trail": {
+    "text": [
+      "Сервиторы ведут тебя к скрытому лифту. Вниз, вниз, вниз…",
+      "Двери открываются, и ты видишь их — культистов в алых робах, окружающих алтарь из человеческих костей."
+    ],
+    "tags": ["stealth", "transition"],
+    "options": [
+      {
+        "id": "enter_stealth",
+        "label": "🤫 Проникнуть незамеченным",
+        "action": {
+          "effects": [
+            { "type": "set_flag", "flag": "stealthy_entry", "value": true }
+          ],
+          "goto": { "next": "cult_ritual" }
+        }
+      }
+    ]
+  },
+
+  "cult_ritual": {
+    "text": [
+      "Подземный храм. Свечи из человеческого жира. Символы Хаоса на стенах. И голоса — десятки голосов — поющие гимн, от которого кровь стынет в жилах.",
+      "В центре — жрец в золотой маске. Перед ним — артефакт, пульсирующий тёмным светом.",
+      "Ритуал почти завершён. Что ты сделаешь?"
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "corruption", "delta": 1 }
+    ],
+    "tags": ["climax", "combat", "choice"],
+    "options": [
+      {
+        "id": "attack_priest",
+        "label": "⚔️ Атаковать жреца!",
+        "conditions": [{ "type": "resource_gte", "key": "ammo", "value": 3 }],
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "might", 
+              "dc": 14,
+              "on_fail": [{ "type": "modify_resource", "key": "hp", "delta": -6 }],
+              "on_success": [{ "type": "modify_resource", "key": "ammo", "delta": -3 }]
+            }
+          ],
+          "effects": [
+            { "type": "modify_resource", "key": "ammo", "delta": -3 }
+          ],
+          "goto": { "success": "ending_hero", "fail": "ending_sacrifice" }
+        }
+      },
+      {
+        "id": "destroy_artifact",
+        "label": "💥 Уничтожить артефакт",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "willpower", 
+              "dc": 15,
+              "on_fail": [{ "type": "modify_resource", "key": "corruption", "delta": 3 }]
+            }
+          ],
+          "goto": { "success": "ending_hero", "fail": "ending_corruption" }
+        }
+      },
+      {
+        "id": "disrupt_tech",
+        "label": "⚙️ Саботировать технику ритуала",
+        "conditions": [{ "type": "stat_gte", "stat": "tech", "value": 12 }],
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "tech", 
+              "dc": 13,
+              "on_success": [{ "type": "modify_reputation", "faction": "mechanicus", "delta": 2 }]
+            }
+          ],
+          "goto": { "success": "ending_tech", "fail": "ending_sacrifice" }
+        }
+      },
+      {
+        "id": "watch_hidden",
+        "label": "👁️ Наблюдать из укрытия",
+        "conditions": [{ "type": "flag_is", "flag": "stealthy_entry", "value": true }],
+        "action": {
+          "effects": [
+            { "type": "set_flag", "flag": "witnessed_ritual", "value": true },
+            { "type": "modify_resource", "key": "corruption", "delta": 2 }
+          ],
+          "goto": { "next": "ending_witness" }
+        }
+      }
+    ]
+  },
+
+  "combat_victory": {
+    "text": [
+      "Враги повержены. Ты стоишь среди тел, тяжело дыша. Победа — но какой ценой?",
+      "Впереди — путь к правде."
+    ],
+    "tags": ["combat", "victory"],
+    "options": [
+      {
+        "id": "continue",
+        "label": "➡️ Продолжить путь",
+        "action": {
+          "goto": { "next": "tunnel_junction" }
+        }
+      }
+    ]
+  },
+
+  "combat_retreat": {
+    "text": [
+      "Ты вырываешься из боя, истекая кровью. Враги не преследуют — пока. Но они знают о тебе.",
+      "Нужно найти укрытие и перегруппироваться."
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "hp", "delta": -2 }
+    ],
+    "tags": ["combat", "retreat"],
+    "options": [
+      {
+        "id": "find_shelter",
+        "label": "🏠 Найти укрытие",
+        "action": {
+          "effects": [
+            { "type": "modify_resource", "key": "hp", "delta": 2 },
+            { "type": "message", "text": "Ты находишь заброшенную каморку и перевязываешь раны." }
+          ],
+          "goto": { "next": "tunnel_junction" }
+        }
+      }
+    ]
+  },
+
+  "cult_contact": {
+    "text": [
+      "«Ты не похож на обычную крысу», — говорит голос из темноты. — «Может, ты хочешь… присоединиться?»",
+      "Предложение повисает в воздухе. Власть, знания, свобода от оков Империума…"
+    ],
+    "tags": ["social", "dark_choice"],
+    "options": [
+      {
+        "id": "refuse",
+        "label": "🚫 Отказаться",
+        "action": {
+          "effects": [
+            { "type": "message", "text": "«Жаль. Тогда умри.»" }
+          ],
+          "goto": { "next": "tunnels_alert" }
+        }
+      },
+      {
+        "id": "pretend_accept",
+        "label": "🎭 Притвориться, что принимаешь",
+        "action": {
+          "checks": [
+            { 
+              "type": "skill_check", 
+              "stat": "intellect", 
+              "dc": 13,
+              "on_fail": [{ "type": "modify_resource", "key": "corruption", "delta": 2 }]
+            }
+          ],
+          "effects": [
+            { "type": "set_flag", "flag": "infiltrated_cult", "value": true }
+          ],
+          "goto": { "success": "cult_ritual", "fail": "tunnels_alert" }
+        }
+      },
+      {
+        "id": "true_accept",
+        "label": "☠️ Принять предложение (Тёмный путь)",
+        "action": {
+          "effects": [
+            { "type": "modify_resource", "key": "corruption", "delta": 5 },
+            { "type": "modify_reputation", "faction": "cult", "delta": 3 },
+            { "type": "modify_reputation", "faction": "inquisition", "delta": -5 }
+          ],
+          "goto": { "next": "ending_corruption" }
+        }
+      }
+    ]
+  },
+
+  "ending_hero": {
+    "text": [
+      "Жрец падает. Артефакт рассыпается в прах. Культисты в ужасе разбегаются.",
+      "Ты стоишь в центре разрушенного храма, и впервые за долгое время — тишина.",
+      "Инквизиция прибудет через несколько часов. Они найдут доказательства, тела, и тебя — героя, который предотвратил катастрофу.",
+      "Твоё имя не будет записано в истории. Но Император знает своих слуг."
+    ],
+    "tags": ["ending", "good"],
+    "options": []
+  },
+
+  "ending_tech": {
+    "text": [
+      "Машины умирают. Без технической поддержки ритуал коллапсирует, артефакт выходит из-под контроля и поглощает своих создателей.",
+      "Механикус будет доволен. Ты спас технологии от осквернения.",
+      "А души культистов… что ж, Омниссия не знает жалости к еретикам."
+    ],
+    "on_enter": [
+      { "type": "modify_reputation", "faction": "mechanicus", "delta": 3 }
+    ],
+    "tags": ["ending", "good", "tech"],
+    "options": []
+  },
+
+  "ending_inquisition": {
+    "text": [
+      "Инквизиторский крейсер появляется над Ульем через шесть часов. Штурмовые команды зачищают храм, культисты сжигаются заживо.",
+      "Ты получаешь благодарность, повышение и новое задание. Такова жизнь агента.",
+      "Но ночами тебе снятся символы. И шёпот. Всегда шёпот."
+    ],
+    "on_enter": [
+      { "type": "modify_reputation", "faction": "inquisition", "delta": 3 },
+      { "type": "modify_resource", "key": "throne", "delta": 100 }
+    ],
+    "tags": ["ending", "good", "inquisition"],
+    "options": []
+  },
+
+  "ending_witness": {
+    "text": [
+      "Ты видишь всё. Ритуал завершается. Нечто проходит сквозь разрыв реальности и исчезает в ночи Улья.",
+      "Культисты расходятся, не заметив тебя. У тебя есть информация. У тебя есть выбор: рассказать, промолчать, или использовать знания для себя.",
+      "Но знание — это порча. И ты чувствуешь, как что-то внутри тебя изменилось навсегда."
+    ],
+    "on_enter": [
+      { "type": "modify_resource", "key": "corruption", "delta": 2 }
+    ],
+    "tags": ["ending", "neutral", "dark"],
+    "options": []
+  },
+
+  "ending_sacrifice": {
+    "text": [
+      "Ты сражался до конца. Но их было слишком много.",
+      "Последнее, что ты видишь — золотую маску жреца, склоняющуюся над тобой.",
+      "«Благодарим за жертву», — шепчет он. — «Твоя кровь завершит ритуал.»",
+      "Тьма."
+    ],
+    "tags": ["ending", "death"],
+    "options": []
+  },
+
+  "ending_corruption": {
+    "text": [
+      "Ты выбрал тёмный путь. Власть, богатство, знания — всё это теперь твоё.",
+      "Но цена… цена — это твоя душа. И однажды придут за ней.",
+      "А пока — ты живёшь. В тенях. Между мирами. Слуга двух господ.",
+      "Или ничей слуга вовсе."
+    ],
+    "on_enter": [
+      { "type": "modify_reputation", "faction": "cult", "delta": 5 }
+    ],
+    "tags": ["ending", "dark"],
+    "options": []
+  }
+}

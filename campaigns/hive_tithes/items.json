@@ -1,0 +1,98 @@
+{
+  "seal_of_inquisition": {
+    "id": "seal_of_inquisition",
+    "name": "Печать Инквизиции",
+    "description": "Символ абсолютной власти. Открывает почти любые двери... и делает вас мишенью.",
+    "tags": ["document", "inquisition", "authority"]
+  },
+  "stub_revolver": {
+    "id": "stub_revolver",
+    "name": "Стаб-револьвер",
+    "description": "Надёжное оружие для ближнего боя.",
+    "tags": ["weapon", "ranged"]
+  },
+  "lasgun": {
+    "id": "lasgun",
+    "name": "Лазган",
+    "description": "Стандартное оружие Имперской Гвардии.",
+    "tags": ["weapon", "ranged", "guard"]
+  },
+  "flak_armor": {
+    "id": "flak_armor",
+    "name": "Флак-броня",
+    "description": "Стандартная броня гвардейца.",
+    "tags": ["armor"]
+  },
+  "mechadendrite": {
+    "id": "mechadendrite",
+    "name": "Мехадендрит",
+    "description": "Механическое щупальце для работы с техникой.",
+    "tags": ["augment", "mechanicus", "tech"]
+  },
+  "data_slate": {
+    "id": "data_slate",
+    "name": "Дата-планшет",
+    "description": "Устройство для хранения и анализа данных.",
+    "tags": ["tech", "tool"]
+  },
+  "hellpistol": {
+    "id": "hellpistol",
+    "name": "Хелл-пистолет",
+    "description": "Усиленный лазерный пистолет.",
+    "tags": ["weapon", "ranged"]
+  },
+  "trade_warrant": {
+    "id": "trade_warrant",
+    "name": "Варрант Торговли",
+    "description": "Документ, дающий право торговать за пределами Империума.",
+    "tags": ["document", "authority"]
+  },
+  "scrap_metal": {
+    "id": "scrap_metal",
+    "name": "Металлолом",
+    "description": "Можно продать или использовать для ремонта.",
+    "tags": ["junk", "trade"]
+  },
+  "ammo_pack": {
+    "id": "ammo_pack",
+    "name": "Набор патронов",
+    "description": "Универсальные боеприпасы.",
+    "tags": ["consumable", "ammo"]
+  },
+  "medkit": {
+    "id": "medkit",
+    "name": "Аптечка",
+    "description": "Базовый набор для оказания первой помощи.",
+    "tags": ["consumable", "medical"]
+  },
+  "tainted_relic": {
+    "id": "tainted_relic",
+    "name": "Осквернённая Реликвия",
+    "description": "Артефакт, испорченный влиянием Хаоса. Опасен, но может быть ценен для исследования.",
+    "tags": ["relic", "chaos", "dangerous"]
+  },
+  "throne_pouch": {
+    "id": "throne_pouch",
+    "name": "Кошелёк с тронами",
+    "description": "Небольшая сумма имперской валюты.",
+    "tags": ["currency"]
+  },
+  "access_codes": {
+    "id": "access_codes",
+    "name": "Коды доступа",
+    "description": "Коды для доступа к складским системам.",
+    "tags": ["key", "data"]
+  },
+  "cult_sigil": {
+    "id": "cult_sigil",
+    "name": "Символ Культа",
+    "description": "Зловещий символ. Доказательство ереси.",
+    "tags": ["evidence", "chaos"]
+  },
+  "data_core": {
+    "id": "data_core",
+    "name": "Дата-ядро",
+    "description": "Ядро с записями о грузах. Ключевое доказательство.",
+    "tags": ["evidence", "data", "tech"]
+  }
+}
