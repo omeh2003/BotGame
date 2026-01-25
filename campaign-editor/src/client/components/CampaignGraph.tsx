@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useEffect } from 'react';
+import { useCallback, useMemo, useEffect, useRef } from 'react';
 import {
   ReactFlow,
   Background,
@@ -140,7 +140,10 @@ function createEdge(
 }
 
 export default function CampaignGraph() {
-  const { campaign, selectedNodeId, selectNode, updateNodePosition } = useCampaignStore();
+  const { campaign, selectedNodeId, selectNode, updateNodePosition, updateAllNodePositions } = useCampaignStore();
+  
+  // Track if we need to save dagre positions
+  const pendingPositionsRef = useRef<Record<string, { x: number; y: number }> | null>(null);
   
   const { initialNodes, initialEdges } = useMemo(() => {
     if (!campaign) {
@@ -182,15 +185,24 @@ export default function CampaignGraph() {
       }
     }
     
-    // Check if any node has saved position
-    const hasSavedPositions = Object.values(campaign.nodes).some((n) => n._position);
+    // Check if ALL nodes have saved positions
+    const allHavePositions = Object.values(campaign.nodes).every((n) => n._position);
     
-    // Apply dagre layout only if no saved positions
-    if (!hasSavedPositions) {
+    // Apply dagre layout only if not all nodes have saved positions
+    if (!allHavePositions) {
       const layouted = getLayoutedElements(rawNodes, edges, 'LR');
+      
+      // Schedule saving positions after render
+      const positions: Record<string, { x: number; y: number }> = {};
+      for (const node of layouted.nodes) {
+        positions[node.id] = node.position;
+      }
+      pendingPositionsRef.current = positions;
+      
       return { initialNodes: layouted.nodes, initialEdges: layouted.edges };
     }
     
+    pendingPositionsRef.current = null;
     return { initialNodes: rawNodes, initialEdges: edges };
   }, [campaign, selectedNodeId]);
   
@@ -202,6 +214,18 @@ export default function CampaignGraph() {
     setNodes(initialNodes);
     setEdges(initialEdges);
   }, [initialNodes, initialEdges, setNodes, setEdges]);
+  
+  // Save dagre positions to store after initial layout
+  useEffect(() => {
+    if (pendingPositionsRef.current) {
+      const positions = pendingPositionsRef.current;
+      pendingPositionsRef.current = null;
+      // Use setTimeout to avoid updating store during render
+      setTimeout(() => {
+        updateAllNodePositions(positions);
+      }, 0);
+    }
+  }, [initialNodes, updateAllNodePositions]);
   
   const onConnect = useCallback(
     (connection: Connection) => {

@@ -23,6 +23,7 @@ interface CampaignState {
   addNode: (nodeId: string, node: CampaignNode) => void;
   deleteNode: (nodeId: string) => void;
   updateNodePosition: (nodeId: string, position: { x: number; y: number }) => void;
+  updateAllNodePositions: (positions: Record<string, { x: number; y: number }>) => void;
 
   // Manifest operations
   updateManifest: (manifest: CampaignManifest) => void;
@@ -127,6 +128,23 @@ export const useCampaignStore = create<CampaignState>((set, get) => ({
           [nodeId]: { ...node, _position: position },
         },
       },
+      hasUnsavedChanges: true,
+    });
+  },
+
+  updateAllNodePositions: (positions: Record<string, { x: number; y: number }>) => {
+    const { campaign } = get();
+    if (!campaign) return;
+
+    const updatedNodes = { ...campaign.nodes };
+    for (const [nodeId, position] of Object.entries(positions)) {
+      if (updatedNodes[nodeId]) {
+        updatedNodes[nodeId] = { ...updatedNodes[nodeId], _position: position };
+      }
+    }
+
+    set({
+      campaign: { ...campaign, nodes: updatedNodes },
       hasUnsavedChanges: true,
     });
   },
