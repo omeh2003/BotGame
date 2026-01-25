@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* React Flow customizations */
+.react-flow__node {
+  @apply rounded-lg shadow-md border-2 p-3 min-w-[180px];
+}
+
+.react-flow__node.selected {
+  @apply ring-2 ring-blue-500 ring-offset-2;
+}
+
+.react-flow__edge-path {
+  stroke-width: 2;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 3;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400;
+}
+
+/* Editor panels */
+.editor-panel {
+  @apply bg-white border-l border-gray-200 overflow-y-auto;
+}
+
+.sidebar {
+  @apply bg-gray-50 border-r border-gray-200 overflow-y-auto;
+}
+
+/* Form elements */
+.input-field {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm 
+         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+         text-sm;
+}
+
+.btn {
+  @apply px-4 py-2 rounded-md font-medium transition-colors
+         focus:outline-none focus:ring-2 focus:ring-offset-2;
+}
+
+.btn-primary {
+  @apply btn bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500;
+}
+
+.btn-secondary {
+  @apply btn bg-gray-200 text-gray-700 hover:bg-gray-300 focus:ring-gray-500;
+}
+
+.btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+}
+
+.btn-sm {
+  @apply px-2 py-1 text-sm;
+}
+
+/* Tags/chips */
+.tag {
+  @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+}
+
+.tag-start { @apply bg-green-100 text-green-800; }
+.tag-ending { @apply bg-red-100 text-red-800; }
+.tag-danger { @apply bg-orange-100 text-orange-800; }
+.tag-combat { @apply bg-red-100 text-red-800; }
+.tag-social { @apply bg-blue-100 text-blue-800; }
+.tag-exploration { @apply bg-purple-100 text-purple-800; }
+.tag-tech { @apply bg-cyan-100 text-cyan-800; }
+.tag-default { @apply bg-gray-100 text-gray-800; }

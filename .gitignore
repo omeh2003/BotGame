@@ -43,3 +43,9 @@ data/
 
 # Docker
 .docker/
+
+# Node.js (campaign-editor)
+node_modules/
+campaign-editor/dist/
+campaign-editor/.env
+campaign-editor/.env.local

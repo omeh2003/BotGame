@@ -1,0 +1,14 @@
+services:
+  editor:
+    build: .
+    container_name: campaign-editor
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount campaigns folder from parent directory
+      - ../campaigns:/app/campaigns
+    environment:
+      - NODE_ENV=production
+      - CAMPAIGNS_PATH=/app/campaigns
+      - PORT=3000
