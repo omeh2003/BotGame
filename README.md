@@ -44,6 +44,32 @@ pip install -r requirements.txt
 python -m bot.main
 ```
 
+## Campaign Editor (Визуальный редактор)
+
+Для создания и редактирования кампаний доступен визуальный редактор с графическим интерфейсом.
+
+![Campaign Editor](docs/images/campaign-editor.png)
+
+### Возможности редактора
+
+- Визуальный граф узлов с drag & drop
+- Редактирование текста, тегов, эффектов
+- Настройка условий и проверок навыков
+- Управление предметами и таблицами лута
+- Редактирование метаданных кампании
+- Автосохранение позиций узлов
+
+### Запуск редактора
+
+```bash
+cd campaign-editor
+docker-compose up -d
+```
+
+Редактор будет доступен по адресу: http://localhost:3000
+
+Подробнее: [campaign-editor/README.md](campaign-editor/README.md)
+
 ## Структура проекта
 
 ```
@@ -57,8 +83,13 @@ BotGame/
 │   └── db/                 # Работа с БД
 ├── campaigns/              # Кампании (JSON)
 │   └── hive_tithes/        # Пример кампании
+├── campaign-editor/        # Визуальный редактор кампаний
+│   ├── src/client/         # React frontend
+│   ├── src/server/         # Express API
+│   └── docker-compose.yml  # Отдельный запуск
 ├── schemas/                # JSON Schema для валидации
 ├── tests/                  # Тесты
+├── docs/                   # Документация и изображения
 ├── Dockerfile
 ├── docker-compose.yml
 └── requirements.txt
